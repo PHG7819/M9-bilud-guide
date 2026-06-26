@@ -1,0 +1,2400 @@
+<!doctype html>
+<html><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M9 플레이 시나리오 - 빌드 테스트 안내</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-2: #0b0710;
+      --surface: rgba(18, 16, 12, .94);
+      --surface-strong: #15110b;
+      --surface-soft: rgba(255, 255, 255, .075);
+      --surface-hover: rgba(255, 255, 255, .12);
+      --line: rgba(255, 255, 255, .16);
+      --line-strong: rgba(255, 210, 128, .34);
+      --text: #fffaf0;
+      --muted: #e6dcc8;
+      --muted-2: #bba984;
+      --primary: #f59e0b;
+      --primary-2: #fbbf24;
+      --primary-dark: #b45309;
+      --accent: #ff7a18;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --info: #38bdf8;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .48);
+      --glow: 0 0 24px rgba(245, 158, 11, .38), 0 0 70px rgba(255, 122, 24, .16);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --header-h: 74px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      font-family: "Paperlogy", "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      line-height: 1.68;
+      min-height: 100vh;
+      background: #050505;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background-image: radial-gradient(circle, rgba(255,255,255,.11) 1px, transparent 1px);
+      background-size: 34px 34px;
+      opacity: .13;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: linear-gradient(180deg, transparent, rgba(5, 5, 5, .9) 76%);
+      pointer-events: none;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    strong { color: #fff; }
+
+    ::selection {
+      background: rgba(245, 158, 11, .45);
+      color: #fff;
+    }
+
+    .aurora {
+      position: fixed;
+      width: 34vw;
+      height: 34vw;
+      min-width: 320px;
+      min-height: 320px;
+      border-radius: 999px;
+      filter: blur(48px);
+      opacity: .35;
+      z-index: -1;
+      pointer-events: none;
+      animation: floatGlow 9s ease-in-out infinite alternate;
+    }
+
+    .aurora.one,
+    .aurora.two,
+    .aurora.three { display: none; }
+
+    @keyframes floatGlow {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(28px, -22px, 0) scale(1.12); }
+    }
+
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: var(--header-h);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(5, 5, 5, .72);
+      backdrop-filter: blur(18px);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: max-content;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: var(--glow);
+      font-weight: 1000;
+      letter-spacing: -.05em;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-text b {
+      font-size: 13px;
+      letter-spacing: .16em;
+    }
+
+    .brand-text span {
+      color: var(--muted-2);
+      font-size: 11px;
+      letter-spacing: .08em;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .top-nav a {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      padding: 9px 12px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+
+    .top-nav a:hover,
+    .top-nav a.active {
+      color: #fff;
+      border-color: rgba(245, 158, 11, .34);
+      background: rgba(245, 158, 11, .12);
+      transform: translateY(-1px);
+    }
+
+    .progress-bar {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 2px;
+      width: 0;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      box-shadow: 0 0 16px rgba(245, 158, 11, .75);
+    }
+
+    .side-rail {
+      position: fixed;
+      z-index: 35;
+      left: 22px;
+      top: calc(var(--header-h) + 34px);
+      bottom: 26px;
+      width: 98px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 8px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 28px;
+      background: rgba(10, 10, 14, .54);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 22px 56px rgba(0,0,0,.34);
+    }
+
+    .side-rail::before {
+      content: "";
+      position: absolute;
+      top: 25px;
+      bottom: 25px;
+      left: 50%;
+      width: 1px;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,.08);
+      z-index: -1;
+    }
+
+    .rail-link {
+      width: 78px;
+      min-height: 48px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: #09090d;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.15;
+      text-align: center;
+      transition: .2s ease;
+    }
+
+
+    .rail-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: inherit;
+    }
+
+    .rail-name {
+      font-size: 10px;
+      color: inherit;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      white-space: nowrap;
+    }
+
+    .rail-link:hover,
+    .rail-link.active {
+      color: #fff;
+      border-color: rgba(245, 158, 11, .62);
+      background: rgba(245, 158, 11, .22);
+      box-shadow: var(--glow);
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 92vh;
+      padding: calc(var(--header-h) + 78px) 28px 58px;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-inner,
+    .wrap {
+      width: min(1160px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) 420px;
+      gap: 52px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 13px;
+      border: 1px solid rgba(245, 158, 11, .35);
+      border-radius: 999px;
+      background: rgba(245, 158, 11, .1);
+      color: #fde68a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: .12em;
+      font-weight: 800;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .live-dot {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--primary-2);
+      box-shadow: 0 0 16px rgba(255, 122, 24, .9);
+    }
+
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: inherit;
+      animation: ping 1.4s ease-out infinite;
+    }
+
+    @keyframes ping {
+      to { transform: scale(2.8); opacity: 0; }
+    }
+
+    h1 {
+      margin: 26px 0 18px;
+      font-size: clamp(46px, 7vw, 90px);
+      line-height: .95;
+      letter-spacing: -.07em;
+      font-weight: 1000;
+    }
+
+    .gradient-text {
+      color: var(--accent);
+      background: none;
+      -webkit-background-clip: initial;
+      background-clip: initial;
+      filter: none;
+    }
+
+    .title-spaced {
+      letter-spacing: -.035em;
+      word-spacing: .08em;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 690px;
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.78;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 34px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 46px;
+      padding: 13px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 900;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: #fff;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .btn.primary {
+      border: 0;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow: var(--glow);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245,158,11,.45);
+      background: rgba(255,255,255,.08);
+    }
+
+    .btn.primary:hover {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff !important;
+    }
+
+    .btn.primary.rainbow-hover:hover {
+      background-image: linear-gradient(135deg, var(--primary), var(--primary-2)) !important;
+      -webkit-background-clip: border-box !important;
+      background-clip: border-box !important;
+      color: #fff !important;
+      animation: none !important;
+      filter: none !important;
+    }
+
+    .btn.primary.rainbow-hover:hover * {
+      color: transparent !important;
+      background-image: linear-gradient(90deg, #ffd6a5, #fdffb6, #caffbf, #9bf6ff, #bdb2ff, #ffc6ff, #ffd6a5) !important;
+      background-size: 260% 260%;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      animation: rainbowFlow 2.8s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 214, 165, .22));
+    }
+
+    .hero-panel {
+      position: relative;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+      backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: none;
+      pointer-events: none;
+    }
+
+    .panel-top {
+      position: relative;
+      padding: 22px;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+
+    .panel-label {
+      color: var(--muted-2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: .13em;
+      font-weight: 900;
+    }
+
+    .panel-title {
+      margin: 8px 0 0;
+      font-size: 25px;
+      line-height: 1.24;
+      font-weight: 950;
+      letter-spacing: -.04em;
+    }
+
+    .mission-list {
+      position: relative;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .mission-card {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(5, 5, 7, .52);
+      color: inherit;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+    }
+
+    .mission-card::before,
+    .glass-card::before,
+    .info-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: none;
+      opacity: 0;
+      transition: opacity .22s ease;
+      pointer-events: none;
+    }
+
+    .mission-card:hover,
+    .glass-card:hover,
+    .info-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(245,158,11,.46);
+      background: rgba(255,255,255,.05);
+      box-shadow: 0 18px 42px rgba(0,0,0,.30);
+    }
+
+    .mission-card:hover::before,
+    .glass-card:hover::before,
+    .info-card:hover::before { opacity: 0; }
+
+    .mission-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 5px;
+      color: var(--muted-2);
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: .1em;
+      font-weight: 900;
+    }
+
+    .mission-card b {
+      display: block;
+      color: #fff;
+      font-size: 18px;
+      line-height: 1.32;
+      letter-spacing: -.03em;
+    }
+
+    .mission-card p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .wrap {
+      position: relative;
+      padding: 26px 0 86px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: -72px 0 24px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .summary-card,
+    .glass-card,
+    section {
+      border: 1px solid rgba(255,255,255,.105);
+      background: linear-gradient(180deg, rgba(30,24,14,.96), rgba(10,10,10,.92));
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 22px;
+      overflow: hidden;
+      min-height: 142px;
+      transition: .22s ease;
+    }
+
+    .summary-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(245,158,11,.46);
+      box-shadow: 0 20px 48px rgba(0,0,0,.34);
+    }
+
+    .summary-card .label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .summary-card .value {
+      color: #fff;
+      font-size: 22px;
+      font-weight: 1000;
+      letter-spacing: -.045em;
+      line-height: 1.25;
+    }
+
+    .summary-card .icon {
+      position: absolute;
+      right: 18px;
+      bottom: 12px;
+      font-size: 52px;
+      opacity: .12;
+      filter: grayscale(1);
+    }
+
+    section {
+      position: relative;
+      border-radius: var(--radius-xl);
+      padding: 34px;
+      margin-top: 22px;
+      overflow: hidden;
+      scroll-margin-top: 98px;
+    }
+
+    section::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255,231,185,.13), transparent 24%, transparent 74%, rgba(245,158,11,.14));
+      opacity: .45;
+      pointer-events: none;
+      mask: linear-gradient(#000, transparent 52%);
+    }
+
+    .section-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--primary-2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: .13em;
+      font-weight: 900;
+      margin-bottom: 9px;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 38px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--primary), transparent);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(26px, 3.3vw, 40px);
+      line-height: 1.12;
+      letter-spacing: -.045em;
+      font-weight: 1000;
+    }
+
+    h3 {
+      margin: 28px 0 12px;
+      font-size: 20px;
+      letter-spacing: -.03em;
+      font-weight: 950;
+    }
+
+    p { margin: 0; color: var(--muted); }
+    ul, ol { margin: 10px 0 0 22px; padding: 0; color: var(--muted); }
+    li { margin: 7px 0; }
+
+    .section-body {
+      position: relative;
+      z-index: 1;
+    }
+
+    .notice,
+    .warning,
+    .callout {
+      position: relative;
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-top: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.055);
+      color: var(--muted);
+      overflow: hidden;
+    }
+
+    .notice::before,
+    .warning::before,
+    .callout::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--info);
+      box-shadow: 0 0 18px currentColor;
+    }
+
+    .notice strong,
+    .warning strong,
+    .callout strong { color: #fff; }
+
+    .notice { background: rgba(245,158,11,.10); border-color: rgba(245,158,11,.28); color: #fffaf0; }
+    .notice::before { background: var(--primary); }
+    .notice li,
+    .callout li,
+    .warning li,
+    .info-card,
+    .glass-card,
+    .summary-card,
+    .mission-card,
+    .formula-box,
+    td,
+    .event .desc { color: #fffaf0; }
+    .warning { background: rgba(239,68,68,.09); border-color: rgba(239,68,68,.26); color: #fecaca; font-weight: 800; }
+    .warning::before { background: var(--danger); }
+    .callout { background: rgba(255,122,24,.09); border-color: rgba(255,122,24,.24); }
+    .callout::before { background: var(--accent); }
+
+    .feedback-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 14px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      border: 1px solid rgba(34,197,94,.30);
+      background: rgba(34,197,94,.10);
+      color: #f0fdf4;
+      font-weight: 800;
+      overflow: hidden;
+    }
+
+    .feedback-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--success);
+      box-shadow: 0 0 18px rgba(34,197,94,.45);
+    }
+
+    .feedback-text {
+      flex: 1;
+      color: #f0fdf4;
+    }
+
+    .feedback-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 11px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(34,197,94,.42);
+      background: rgba(34,197,94,.18);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 950;
+      white-space: nowrap;
+      transition: .18s ease;
+    }
+
+    .feedback-link:hover {
+      border-color: rgba(34,197,94,.68);
+      background: rgba(34,197,94,.26);
+      transform: translateY(-1px);
+    }
+
+    .grid-2,
+    .grid-3 {
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .glass-card,
+    .info-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 20px;
+      overflow: hidden;
+      transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+    }
+
+    .glass-card strong,
+    .info-card strong {
+      display: block;
+      color: #fff;
+      margin-bottom: 8px;
+      font-size: 18px;
+      letter-spacing: -.03em;
+    }
+
+    .info-card {
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(245,158,11,.24);
+      background: rgba(245,158,11,.12);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .06em;
+      margin-bottom: 12px;
+    }
+
+    .reward-formula {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .formula-box {
+      border-radius: 18px;
+      padding: 18px;
+      background: rgba(245,158,11,.11);
+      border: 1px solid rgba(245,158,11,.22);
+      color: #fff;
+      font-weight: 950;
+      text-align: center;
+    }
+
+    .formula-symbol {
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-size: 28px;
+      font-weight: 1000;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.1);
+      margin-top: 14px;
+      background: rgba(0,0,0,.18);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid rgba(255,255,255,.09);
+      padding: 15px 16px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    th {
+      background: rgba(255,255,255,.07);
+      color: #fff;
+      font-weight: 950;
+      letter-spacing: -.01em;
+    }
+
+    td { color: var(--muted); }
+
+    tbody tr {
+      transition: background .18s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(245,158,11,.08);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 1000;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+    }
+
+    .badge.orange { background: linear-gradient(135deg, #ea580c, #fb923c); }
+    .badge.red { background: linear-gradient(135deg, #dc2626, #fb7185); }
+    .badge.gray { background: linear-gradient(135deg, #4b5563, #9ca3af); }
+
+    .path-box {
+      margin: 14px 0 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(245,158,11,.22);
+      background: #08080b;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .path-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: block;
+    }
+
+    .window-dots span:nth-child(1) { background: #ef4444; }
+    .window-dots span:nth-child(2) { background: #f59e0b; }
+    .window-dots span:nth-child(3) { background: #22c55e; }
+
+    .copy-btn {
+      border: 1px solid rgba(255,255,255,.13);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .copy-btn:hover {
+      color: #fff;
+      border-color: rgba(245,158,11,.45);
+      background: rgba(245,158,11,.13);
+    }
+
+    .path-content {
+      padding: 16px;
+      color: #e5e7eb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      word-break: break-all;
+    }
+
+    .timeline {
+      position: relative;
+      margin: 16px 0 0 7px;
+      padding-left: 24px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      bottom: 18px;
+      width: 2px;
+      border-radius: 999px;
+      background: var(--primary);
+      box-shadow: 0 0 18px rgba(245,158,11,.45);
+    }
+
+    .timeline::after {
+      content: "";
+      position: absolute;
+      left: -5px;
+      bottom: 6px;
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 11px solid var(--primary);
+      filter: drop-shadow(0 0 8px rgba(245,158,11,.45));
+    }
+
+    .event {
+      position: relative;
+      padding: 0 0 16px;
+    }
+
+    .event::before {
+      content: "";
+      position: absolute;
+      left: -31px;
+      top: 7px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #050505;
+      border: 3px solid var(--primary);
+      box-shadow: 0 0 18px rgba(245,158,11,.75);
+    }
+
+    .event-card {
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 18px;
+      padding: 15px 16px;
+      background: rgba(255,255,255,.045);
+      transition: .2s ease;
+    }
+
+    .event-card:hover {
+      transform: translateX(6px);
+      border-color: rgba(245,158,11,.38);
+      background: rgba(245,158,11,.08);
+    }
+
+    .event .time {
+      font-weight: 1000;
+      color: #fde68a;
+      letter-spacing: -.01em;
+    }
+
+    .event .desc {
+      margin-top: 4px;
+      color: var(--muted);
+    }
+
+    .floating-tools {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 40;
+    }
+
+    .float-btn {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 999px;
+      background: rgba(10, 10, 14, .72);
+      color: #fff;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 44px rgba(0,0,0,.35);
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .float-btn:hover {
+      transform: translateY(-3px);
+      border-color: rgba(245,158,11,.52);
+      box-shadow: var(--glow);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(0, 0, 0, .68);
+      backdrop-filter: blur(12px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(620px, 100%);
+      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(22, 18, 26, .98), rgba(7, 7, 10, .98));
+      box-shadow: 0 34px 120px rgba(0,0,0,.68), var(--glow);
+      overflow: hidden;
+      transform: translateY(14px) scale(.98);
+      opacity: 0;
+      animation: modalIn .2s ease forwards;
+    }
+
+    @keyframes modalIn {
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 24px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+      background: rgba(255,255,255,.035);
+    }
+
+    .modal-kicker {
+      color: var(--primary-2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -.04em;
+    }
+
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: #fff;
+      cursor: pointer;
+      font-size: 24px;
+      line-height: 1;
+      transition: .18s ease;
+      flex: 0 0 auto;
+    }
+
+    .modal-close:hover {
+      background: rgba(239,68,68,.18);
+      border-color: rgba(239,68,68,.34);
+    }
+
+    .modal-body {
+      padding: 22px 24px 26px;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 120;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(34,197,94,.3);
+      background: rgba(4, 20, 12, .9);
+      color: #bbf7d0;
+      font-size: 13px;
+      font-weight: 900;
+      transition: .2s ease;
+      box-shadow: 0 18px 44px rgba(0,0,0,.38);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted-2);
+      font-size: 13px;
+      margin-top: 24px;
+      padding-bottom: 12px;
+    }
+
+
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 260% 50%; }
+    }
+
+    @keyframes rewardRainbowBoxFlow {
+      0% { background-position: 0 0, 0% 50%; }
+      100% { background-position: 0 0, 260% 50%; }
+    }
+
+    @keyframes pastelCycle {
+      0% { background-position: 0% 50%; border-color: rgba(255, 214, 165, .55); }
+      50% { background-position: 100% 50%; border-color: rgba(196, 181, 253, .55); }
+      100% { background-position: 0% 50%; border-color: rgba(167, 243, 208, .55); }
+    }
+
+    .rainbow-hover {
+      background-size: 260% 260%;
+      transition: color .18s ease, filter .18s ease;
+    }
+
+    .rainbow-hover:hover,
+    .rainbow-hover:hover * {
+      color: transparent !important;
+      background-image: linear-gradient(90deg, #ffd6a5, #fdffb6, #caffbf, #9bf6ff, #bdb2ff, #ffc6ff, #ffd6a5);
+      background-size: 260% 260%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: rainbowFlow 2.8s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 214, 165, .22));
+    }
+
+    .info-card.rainbow-hover:hover,
+    .info-card.rainbow-hover:hover * {
+      color: inherit !important;
+      background-image: none !important;
+      animation: none !important;
+      filter: none !important;
+    }
+
+    .info-card.rainbow-hover:hover .card-tag,
+    .info-card.rainbow-hover:hover strong,
+    .info-card.rainbow-hover:hover .editable-inline {
+      color: transparent !important;
+      background-image: linear-gradient(90deg, #ffd6a5, #fdffb6, #caffbf, #9bf6ff, #bdb2ff, #ffc6ff, #ffd6a5) !important;
+      background-size: 260% 260%;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      animation: rainbowFlow 2.8s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 214, 165, .22));
+    }
+
+    #reward [data-edit-key="auto-73"],
+    #reward [data-edit-key="auto-73"] *,
+    #reward [data-edit-key="auto-74"],
+    #reward [data-edit-key="auto-74"] * {
+      color: transparent !important;
+      background-image: linear-gradient(90deg, #ffd6a5, #fdffb6, #caffbf, #9bf6ff, #bdb2ff, #ffc6ff, #ffd6a5);
+      background-size: 260% 260%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: rainbowFlow 2.8s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 214, 165, .22));
+    }
+
+    #reward [data-edit-key="auto-74"] {
+      border-color: rgba(255, 214, 165, .58);
+      background-image: linear-gradient(rgba(18, 14, 18, .92), rgba(18, 14, 18, .92)), linear-gradient(90deg, #ffd6a5, #fdffb6, #caffbf, #9bf6ff, #bdb2ff, #ffc6ff, #ffd6a5);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      animation: rewardRainbowBoxFlow 2.8s linear infinite;
+      box-shadow: 0 0 28px rgba(255, 214, 165, .22), inset 0 0 22px rgba(155, 246, 255, .08);
+    }
+
+    #reward [data-edit-key="auto-74"]::before {
+      background: linear-gradient(180deg, #ffd6a5, #fdffb6, #caffbf, #9bf6ff, #bdb2ff, #ffc6ff, #ffd6a5);
+      background-size: 260% 260%;
+      animation: rainbowFlow 2.8s linear infinite;
+      box-shadow: 0 0 18px rgba(255, 214, 165, .55);
+    }
+
+    body.edit-mode .rainbow-hover:hover,
+    body.edit-mode .rainbow-hover:hover * {
+      color: inherit !important;
+      background-image: none !important;
+      animation: none !important;
+      filter: none !important;
+    }
+
+    .card-tag:hover,
+    .badge:hover,
+    .eyebrow:hover {
+      background-image: linear-gradient(120deg, rgba(255,214,165,.24), rgba(253,255,182,.24), rgba(202,255,191,.24), rgba(155,246,255,.24), rgba(189,178,255,.24), rgba(255,198,255,.24), rgba(255,214,165,.24));
+      background-size: 360% 360%;
+      animation: pastelCycle 3s ease infinite;
+    }
+
+    .admin-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .admin-button {
+      border: 1px solid rgba(245,158,11,.34);
+      background: rgba(245,158,11,.10);
+      color: #fde68a;
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-size: 11px;
+      font-weight: 950;
+      letter-spacing: -.01em;
+      cursor: pointer;
+      transition: .18s ease;
+      white-space: nowrap;
+    }
+
+    .admin-button:hover {
+      color: #fff;
+      background: rgba(245,158,11,.18);
+      border-color: rgba(245,158,11,.58);
+      transform: translateY(-1px);
+    }
+
+    .admin-button.hidden { display: none; }
+    .admin-button.danger { border-color: rgba(239,68,68,.32); color: #fecaca; background: rgba(239,68,68,.09); }
+
+    .admin-login-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(12px);
+    }
+
+    .admin-login-backdrop.open { display: flex; }
+
+    .admin-login-panel {
+      width: min(420px, 100%);
+      border-radius: 26px;
+      border: 1px solid rgba(245,158,11,.28);
+      background: linear-gradient(180deg, rgba(26,21,12,.98), rgba(7,7,7,.98));
+      box-shadow: 0 34px 120px rgba(0,0,0,.68), var(--glow);
+      padding: 24px;
+    }
+
+    .admin-login-panel h2 {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+
+    .admin-login-panel p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .admin-input {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.07);
+      color: #fff;
+      padding: 0 14px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .admin-input:focus {
+      border-color: rgba(245,158,11,.62);
+      box-shadow: 0 0 0 3px rgba(245,158,11,.12);
+    }
+
+    .admin-login-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .admin-error {
+      min-height: 20px;
+      color: #fecaca;
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    body.edit-mode [data-edit-key],
+    body.edit-mode #modalTitle,
+    body.edit-mode #modalBody {
+      outline: 1px dashed rgba(245,158,11,.55);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 4px rgba(245,158,11,.08);
+      cursor: text !important;
+    }
+
+    body.edit-mode [data-edit-key]:focus,
+    body.edit-mode #modalTitle:focus,
+    body.edit-mode #modalBody:focus {
+      outline: 2px solid rgba(245,158,11,.82);
+      background: rgba(245,158,11,.08);
+    }
+
+    body.edit-mode .site-header::after {
+      content: "편집 모드 ON — 텍스트를 클릭해서 수정하세요";
+      position: absolute;
+      right: 28px;
+      bottom: -34px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(245,158,11,.16);
+      border: 1px solid rgba(245,158,11,.36);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: var(--glow);
+    }
+
+    @media (max-width: 1120px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-panel { max-width: 620px; }
+      .side-rail { display: none; }
+      .hero-inner, .wrap { width: min(100% - 32px, 980px); }
+    }
+
+    @media (max-width: 820px) {
+      :root { --header-h: 68px; }
+      .header-inner { padding: 0 16px; }
+      .brand-text span { display: none; }
+      .top-nav { gap: 2px; }
+      .top-nav a { font-size: 11px; padding: 7px 8px; }
+      .hero { padding: calc(var(--header-h) + 48px) 0 56px; min-height: auto; }
+      .summary, .grid-2, .grid-3, .reward-formula { grid-template-columns: 1fr; }
+      .summary { margin-top: -46px; }
+      section { padding: 24px 18px; border-radius: 22px; }
+      .section-head { flex-direction: column; }
+      .formula-symbol { min-height: 18px; }
+      .floating-tools { right: 14px; bottom: 14px; }
+      .float-btn { width: 42px; height: 42px; }
+    }
+
+    @media (max-width: 560px) {
+      .top-nav a:nth-child(n+5) { display: none; }
+      .hero-actions { flex-direction: column; }
+      .btn { width: 100%; }
+      .mission-list { padding: 10px; }
+      .summary-card { min-height: auto; }
+      h1 { font-size: 44px; }
+      .subtitle { font-size: 16px; }
+      table { min-width: 560px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="" style="">
+  <div class="aurora one"></div>
+  <div class="aurora two"></div>
+  <div class="aurora three"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand rainbow-hover" href="#top" aria-label="상단으로 이동">
+        <span class="brand-mark">M9</span>
+        <span class="brand-text">
+          <b data-edit-key="auto-0" spellcheck="false">BUILD TEST GUIDE</b>
+          <span data-edit-key="auto-1" spellcheck="false">PLAY SCENARIO</span>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="주요 섹션">
+        <a href="#download" class="rainbow-hover active"><span data-edit-key="control-2-text-0" class="editable-inline" spellcheck="false">빌드</span></a>
+        <a href="#character" class="rainbow-hover"><span data-edit-key="control-3-text-0" class="editable-inline" spellcheck="false">캐릭터 생성</span></a>
+        <a href="#team" class="rainbow-hover"><span data-edit-key="control-4-text-0" class="editable-inline" spellcheck="false">그룹 &amp; 서버</span></a>
+        <a href="#payment" class="rainbow-hover"><span data-edit-key="control-5-text-0" class="editable-inline" spellcheck="false">과금 분위표</span></a>
+        <a href="#schedule" class="rainbow-hover"><span data-edit-key="control-6-text-0" class="editable-inline" spellcheck="false">전체 일정</span></a>
+        <a href="#boss" class="rainbow-hover"><span data-edit-key="control-boss-text-0" class="editable-inline" spellcheck="false">보스 레이드</span></a>
+        <a href="#reward" class="rainbow-hover"><span data-edit-key="control-1-text-0" class="editable-inline" spellcheck="false">상품</span></a>
+        <a href="#notice" class="rainbow-hover"><span data-edit-key="control-7-text-0" class="editable-inline" spellcheck="false">기타</span></a>
+        <a href="#known-issues" class="rainbow-hover"><span data-edit-key="control-known-issues-text-0" class="editable-inline" spellcheck="false">알려진 이슈</span></a>
+      </nav>
+      <div class="admin-controls" data-admin-control="">
+        <button class="admin-button" type="button" id="adminLoginOpen">관리자 로그인</button>
+        <button class="admin-button hidden" type="button" id="editToggle">편집 모드 OFF</button>
+        <button class="admin-button hidden" type="button" id="exportFinal">최종본 내보내기</button>
+        <button class="admin-button hidden" type="button" id="adminLogout">로그아웃</button>
+        <button class="admin-button danger hidden" type="button" id="resetEdits">편집 초기화</button>
+      </div>
+    </div>
+    <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+  </header>
+
+  <aside class="side-rail" aria-label="빠른 이동">
+    <a class="rail-link rainbow-hover active" href="#download" title="빌드 다운로드"><span class="rail-num" data-edit-key="auto-11" spellcheck="false">01</span><span class="rail-name" data-edit-key="auto-12" spellcheck="false">빌드</span></a>
+    <a class="rail-link rainbow-hover" href="#character" title="캐릭터 생성"><span class="rail-num" data-edit-key="auto-13" spellcheck="false">02</span><span class="rail-name" data-edit-key="auto-14" spellcheck="false">캐릭터 생성</span></a>
+    <a class="rail-link rainbow-hover" href="#team" title="참여 팀"><span class="rail-num" data-edit-key="auto-15" spellcheck="false">03<br></span><span class="rail-name" data-edit-key="auto-16" spellcheck="false">그룹 &amp; 서버</span></a>
+    <a class="rail-link rainbow-hover" href="#payment" title="과금 분위"><span class="rail-num" data-edit-key="auto-17" spellcheck="false">04</span><span class="rail-name" data-edit-key="auto-18" spellcheck="false">과금 분위표</span></a>
+    <a class="rail-link rainbow-hover" href="#schedule" title="전체 테스트 기간"><span class="rail-num" data-edit-key="auto-19" spellcheck="false">05</span><span class="rail-name" data-edit-key="auto-20" spellcheck="false">전체 일정</span></a>
+    <a class="rail-link rainbow-hover" href="#boss" title="보스 레이드"><span class="rail-num" data-edit-key="auto-boss-num" spellcheck="false">06</span><span class="rail-name" data-edit-key="auto-boss-name" spellcheck="false">보스 레이드</span></a>
+    <a class="rail-link rainbow-hover" href="#reward" title="테스트 보상"><span class="rail-num" data-edit-key="auto-9" spellcheck="false">07</span><span class="rail-name" data-edit-key="auto-10" spellcheck="false">상품</span></a>
+    <a class="rail-link rainbow-hover" href="#notice" title="기타 안내"><span class="rail-num" data-edit-key="auto-21" spellcheck="false">08</span><span class="rail-name" data-edit-key="auto-22" spellcheck="false">기타</span></a>
+    <a class="rail-link rainbow-hover" href="#known-issues" title="알려진 이슈"><span class="rail-num" data-edit-key="auto-known-issues-num" spellcheck="false">09</span><span class="rail-name" data-edit-key="auto-known-issues-name" spellcheck="false">알려진 이슈</span></a>
+  </aside>
+
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow" data-edit-key="auto-23" spellcheck="false"><span class="live-dot"></span>M9 BUILD TEST GUIDE</div>
+          <h1><span class="gradient-text" data-edit-key="auto-24" spellcheck="false">M9 플레이 테스트<br></span><br><span class="title-spaced" data-edit-key="auto-25" spellcheck="false">시나리오 안내</span></h1>
+          <p class="subtitle" data-edit-key="auto-26" spellcheck="false">안내 관련 문의 사항은 [PM팀]으로 문의 부탁드립니다.</p>
+          <div class="hero-actions">
+            <a class="btn primary rainbow-hover" href="#download"><span data-edit-key="control-20-text-0" class="editable-inline" spellcheck="false">가이드 시작하기</span><span>→</span></a>
+            <button class="btn rainbow-hover" type="button" data-modal-title="M9 빌드 테스트 핵심 요약" data-modal-body="[테스트 기간]
+• 6/29(월) 10:00 ~ 7/3(금) 19:00
+
+[그룹 구성]
+• 1 그룹: 게임디자인실 / 프로그램실
+• 2 그룹: 아트실 / PM팀
+
+[배정 서버]
+• 1 그룹: 클레멘스01
+• 2 그룹: 클레멘스02
+
+[원정대 구성]
+• 1 그룹: 가획플밍
+• 2 그룹: 아트피엠
+
+[상품]
+• 구성된 경쟁 팀 중 1위 / 2위를 선별하여 상품 지급
+🥇 : 최하위 팀의 실장님 카드로 회식 찬스 1회
+🥈 : PD님 카드로 회식 찬스 1회
+
+[치트]
+PM 팀에서 별도로 공지하지 않는 경우, 모든 치트 사용은 금지
+
+[빌드 경로]
+\\nffile\Deploy\Client\M9\PcStore\Adult\FullPackage\Development\Dev\78823" data-popup-key="popup-0" data-modal-kicker="GUIDE SUMMATION"><span data-edit-key="control-21-text-0" class="editable-inline" spellcheck="false">핵심 요약</span></button>
+          </div>
+        </div>
+
+        <div class="hero-panel reveal in">
+          <div class="panel-top">
+            <div class="panel-label" data-edit-key="auto-29" spellcheck="false"><span style="color: rgb(251, 191, 36); letter-spacing: 1.32px; background-color: rgba(255, 255, 255, 0.035);">GUIDE SUMMATION</span></div>
+            <div class="panel-title" data-edit-key="auto-30" spellcheck="false">✴️ 주요 확인 사항</div>
+          </div>
+          <div class="mission-list">
+            <button class="mission-card rainbow-hover" type="button" data-modal-title="테스트 기간 및 일정" data-modal-body="[테스트 기간]
+• 6/29(월) 10:00 ~ 7/3(금) 19:00
+
+[상세 테스트 일정]
+• 6/29(월) 15:00 파티 던전 집중 테스트
+• 6/30(화) 15:00 원정대 던전 집중 테스트
+• 6/30(화) 16:00 심해의 정원 보스 테스트
+• 6/30(화) 17:00 특수 던전 보스 테스트
+• 7/1(수) 11:00 파티 던전 집중 테스트
+• 7/1(수) 15:00 어비스 집중 테스트
+• 7/1(수) 17:00 성물전 테스트
+• 7/2(목) 11:00 원정대 던전02 테스트
+
+• 매일 14:00 / 16:00 : 전체 보스 토벌 참여
+
+📢 위 일정 외 시간에는 자유 플레이 부탁드립니다." data-popup-key="popup-1" data-modal-kicker="TIME TABLE" style="--mx: 73.5px; --my: 13.125px;">
+              <span class="mission-meta"><span data-edit-key="auto-31" spellcheck="false">TIME TABLE</span><span data-edit-key="auto-32" spellcheck="false">01</span></span>
+              <b data-edit-key="auto-33" spellcheck="false">테스트 진행 기간 및 상세 일정 확인 하기</b>
+              <p data-edit-key="auto-34" spellcheck="false">6/29(월) 10:00 ~ 7/3(금) 19:00&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span style="font-family: Paperlogy, Pretendard, &quot;Noto Sans KR&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif; font-size: medium;">👆</span></p>
+            </button>
+            <button class="mission-card rainbow-hover" type="button" data-modal-title="그룹 구성 및 서버" data-modal-body="[1 그룹 구성]
+게임디자인실 28명 / 프로그램실 20명
+서버: 클레멘스 01
+원정대 : 기획플밍
+
+[2 그룹 구성]
+아트실 43명 / PM 4명
+서버: 클레멘스 02
+원정대 : 아트피엠
+
+📢 해당 그룹 구성은 상품 팀 구성과는 무관합니다." data-popup-key="popup-2" data-modal-kicker="GROUP / SERVER" style="--mx: 137.5px; --my: 9.375px;">
+              <span class="mission-meta"><span data-edit-key="auto-35" spellcheck="false">GROUP / SERVER</span><span data-edit-key="auto-36" spellcheck="false">02</span></span>
+              <b data-edit-key="auto-37" spellcheck="false">그룹 구성 및 서버 확인 하기</b>
+              <p data-edit-key="auto-38" spellcheck="false">01 그룹 / 02 그룹&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span style="color: rgb(230, 220, 200); font-family: Paperlogy, Pretendard, &quot;Noto Sans KR&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif; font-size: medium;">👆</span></p>
+            </button>
+            <button class="mission-card rainbow-hover" type="button" data-modal-title="테스트 상품 정보" data-modal-body="🥇 : 최하위 팀의 실장님 카드로 회식 찬스 1회
+
+🥈 : PD님 카드로 회식 찬스 1회" data-popup-key="popup-3" data-modal-kicker="PRIZE" style="--mx: 146.5px; --my: 26.625px;">
+              <span class="mission-meta"><span data-edit-key="auto-39" spellcheck="false">PRIZE</span><span data-edit-key="auto-40" spellcheck="false">03</span></span>
+              <b data-edit-key="auto-41" spellcheck="false">테스트 상품 정보 확인 하기</b>
+              <p data-edit-key="auto-42" spellcheck="false">회식 찬스..!&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span style="font-family: Paperlogy, Pretendard, &quot;Noto Sans KR&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif; font-size: medium;">👆</span></p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="summary reveal in" aria-label="요약 정보">
+      <div class="summary-card info-card rainbow-hover" style="--mx: 344.5px; --my: 91.453125px;">
+        <div class="label" data-edit-key="auto-43" spellcheck="false">TEST PERIOD</div>
+        <div class="value" data-edit-key="auto-44" spellcheck="false">6/29(월) 10:00 ~ 7/3(금) 19:00</div>
+        <div class="icon">📅</div>
+      </div>
+      <div class="summary-card info-card rainbow-hover" style="--mx: 17.5px; --my: 41.453125px;">
+        <div class="label" data-edit-key="auto-45" spellcheck="false">GROUP</div>
+        <div class="value" data-edit-key="auto-46" spellcheck="false">1 그룹 / 2 그룹</div>
+        <div class="icon">⚔</div>
+      </div>
+      <div class="summary-card info-card rainbow-hover" style="--mx: 14.5px; --my: 138.453125px;">
+        <div class="label" data-edit-key="auto-47" spellcheck="false">SERVER</div>
+        <div class="value" data-edit-key="auto-48" spellcheck="false">클레멘스01 / 클레멘스02</div>
+        <div class="icon">🖧</div>
+      </div>
+    </div>
+
+    <section id="download" class="reveal in">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-edit-key="auto-75" spellcheck="false">SECTION 01 // DOWNLOAD</div>
+          <h2 data-edit-key="auto-76" spellcheck="false">
+          <font color="#e6dcc8">💾&nbsp;</font><span style="color: rgb(230, 220, 200); font-size: clamp(26px, 3.3vw, 40px); letter-spacing: -0.045em;">빌드 다운로드</span></h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p data-edit-key="auto-77" spellcheck="false">아래 경로로 접근하여 빌드를 다운로드한 뒤 실행해주세요.</p>
+        <div class="path-box">
+          <div class="path-head">
+            <div class="window-dots"><span></span><span></span><span></span></div>
+            <button class="copy-btn rainbow-hover" type="button" data-copy="경로이름"><span data-edit-key="control-29-text-0" class="editable-inline" spellcheck="false">COPY</span></button>
+          </div>
+          <div class="path-content" data-edit-key="auto-78" spellcheck="false">\\nffile\Deploy\Client\M9\PcStore\Adult\FullPackage\Development\Dev\78823</div>
+        </div>
+        <ol>
+          <li data-edit-key="auto-79" spellcheck="false">위 경로로 접근하여 <strong>UnsignedNightCrows.zip</strong> 파일을 자신의 로컬 PC로 복사합니다.</li>
+          <li data-edit-key="auto-80" spellcheck="false">압축을 해제합니다.</li>
+          <li data-edit-key="auto-81" spellcheck="false">압축 해제 후 <strong>Mad.exe</strong> 파일을 실행합니다.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="character" class="reveal in">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-edit-key="auto-82" spellcheck="false">SECTION 02 // CHARACTER&nbsp;CREATE</div>
+          <h2 data-edit-key="auto-83" spellcheck="false">⚔️ 캐릭터 생성</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="grid-3">
+          <div class="info-card rainbow-hover" style="--mx: 351.5px; --my: 97.90625px;">
+            <span class="card-tag rainbow-hover" data-edit-key="auto-84" spellcheck="false">STEP 01</span>
+            <strong data-edit-key="auto-85" spellcheck="false">그룹 확인</strong><span data-edit-key="control-30-text-4" class="editable-inline" spellcheck="false"><span style="color: rgb(255, 250, 240);">각 실 별로 지정된 그룹을 확인</span></span></div>
+          <div class="info-card rainbow-hover" style="--mx: 267.5px; --my: 157.90625px;">
+            <span class="card-tag rainbow-hover" data-edit-key="auto-87" spellcheck="false">STEP 02</span>
+            <strong data-edit-key="auto-88" spellcheck="false">서버 확인</strong><span data-edit-key="control-31-text-4" class="editable-inline" spellcheck="false"><span style="color: rgb(255, 250, 240);">그룹 별로 지정된 서버를 확인 후 입장</span></span></div>
+          <div class="info-card rainbow-hover" style="--mx: 343.5px; --my: 160.90625px;">
+            <span class="card-tag rainbow-hover" data-edit-key="auto-90" spellcheck="false">STEP 03</span>
+            <strong data-edit-key="auto-91" spellcheck="false">캐릭터 생성</strong><span data-edit-key="control-32-text-4" class="editable-inline" spellcheck="false"><span style="color: rgb(255, 250, 240);">서버 선택 후 원하는 캐릭터 생성을 완료<br></span><font color="#e6dcc8"><span style="white-space-collapse: preserve-breaks;">&nbsp;
+</span></font><span style="white-space-collapse: preserve-breaks;">📢</span><font color="#e6dcc8"><span style="white-space-collapse: preserve-breaks;">&nbsp;캐릭터 닉네임은 자유롭게 생성 가능</span></font><span style="color: rgb(255, 250, 240);"><br></span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="team" class="reveal in">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-edit-key="auto-93" spellcheck="false">SECTION 03 // GROUP &amp; SERVER</div>
+          <h2 data-edit-key="auto-94" spellcheck="false">🌐 그룹 &amp; 서버</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="grid-2">
+          <div class="info-card rainbow-hover" style="--mx: 531.5px; --my: 88.3125px;">
+            <span class="card-tag rainbow-hover" data-edit-key="auto-95" spellcheck="false">GROUP 01</span>
+            <strong data-edit-key="auto-96" spellcheck="false">1번 그룹</strong><span data-edit-key="control-33-text-4" class="editable-inline" spellcheck="false">
+            게임디자인실 28명</span><br><span data-edit-key="control-33-text-6" class="editable-inline" spellcheck="false"><span style="color: rgb(253, 247, 237);">프로그램실 20명</span></span></div>
+          <div class="info-card rainbow-hover" style="--mx: 127.5px; --my: 149.3125px;">
+            <span class="card-tag rainbow-hover" data-edit-key="auto-99" spellcheck="false">GROUP 02</span>
+            <strong data-edit-key="auto-100" spellcheck="false">2번 그룹</strong><span data-edit-key="control-34-text-4" class="editable-inline" spellcheck="false"><span style="color: rgb(255, 250, 240);">아트실 43명</span></span><br><span data-edit-key="control-34-text-6" class="editable-inline" spellcheck="false"><span style="color: rgb(253, 247, 237);">PM팀 3명</span></span></div>
+        </div>
+
+        <h3 id="server" data-edit-key="auto-103" spellcheck="false">서버 &amp; 길드</h3>
+        <div class="grid-2">
+          <div class="info-card rainbow-hover" style="--mx: 532.5px; --my: 151.265625px;">
+            <span class="card-tag rainbow-hover" data-edit-key="auto-104" spellcheck="false">1번 그룹 소속 서버</span>
+            <strong data-edit-key="auto-105" spellcheck="false">클레멘스 01</strong><span data-edit-key="control-35-text-4" class="editable-inline" spellcheck="false">
+            배정 팀: 1번 그룹</span><br><span data-edit-key="control-35-text-6" class="editable-inline" spellcheck="false">원정대명: </span><b>기획플밍</b><br><span data-edit-key="control-35-text-9" class="editable-inline" spellcheck="false">원정대 마스터: 고과금러 중 1명
+          </span></div>
+          <div class="info-card rainbow-hover" style="--mx: 144.5px; --my: 198.265625px;">
+            <span class="card-tag rainbow-hover" data-edit-key="auto-109" spellcheck="false">2번 그룹 소속 서버</span>
+            <strong data-edit-key="auto-110" spellcheck="false">클레멘스02</strong><span data-edit-key="control-36-text-4" class="editable-inline" spellcheck="false">
+            배정 팀: 2번 그룹</span><br><span data-edit-key="control-36-text-6" class="editable-inline" spellcheck="false">원정대명: </span><b>아트피엠</b><br><span data-edit-key="control-36-text-9" class="editable-inline" spellcheck="false">원정대 마스터: 고과금러 중 1명
+          </span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="payment" class="reveal in">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-edit-key="auto-114" spellcheck="false">SECTION 04 // CHARGING QUANTILE</div>
+          <h2 data-edit-key="auto-115" spellcheck="false">💎 과금 분위표</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="notice" data-edit-key="auto-116" spellcheck="false">
+          대부분 <strong>중과금</strong> 기준으로 세팅 및 진행 부탁드립니다. (핵과금/고과금 유저는 실 별로 실장님들께서 지정해주세요)<div><div><br></div><div>📢&nbsp;프리즘 다이아는 이번에 용도가 바뀌어, 제한 없이 사용 가능합니다.</div></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-edit-key="auto-117" spellcheck="false">구분</th>
+                <th data-edit-key="auto-118" spellcheck="false">진행 기준</th>
+                <th data-edit-key="auto-119" spellcheck="false">배정 기준</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-edit-key="auto-120" spellcheck="false"><span class="badge red rainbow-hover">핵과금</span></td>
+                <td data-edit-key="auto-121" spellcheck="false">무제한 과금</td>
+                <td data-edit-key="auto-122" spellcheck="false">각 실별 1명</td>
+              </tr>
+              <tr>
+                <td data-edit-key="auto-123" spellcheck="false"><span class="badge orange rainbow-hover">고과금</span></td>
+                <td data-edit-key="auto-124" spellcheck="false">전설 아바타 + 전설 무기외형을 뽑을 때까지 뽑기 진행, 현금상품 전체 구매</td>
+                <td data-edit-key="auto-125" spellcheck="false">각 실별 3명</td>
+              </tr>
+              <tr>
+                <td data-edit-key="auto-126" spellcheck="false"><span class="badge rainbow-hover">중과금</span></td>
+                <td data-edit-key="auto-127" spellcheck="false">상품 전체 구매 단, 뽑기는 진행하지 않음. 영웅 아바타 + 영웅 무기외형 기준</td>
+                <td data-edit-key="auto-128" spellcheck="false">기획팀장 제외 전체 인원</td>
+              </tr>
+              <tr>
+                <td data-edit-key="auto-129" spellcheck="false"><span class="badge gray rainbow-hover">소과금</span></td>
+                <td data-edit-key="auto-130" spellcheck="false">시즌패스 + 스텝업 1단계 2개 구매, 희귀 아바타 + 희귀 무기외형, 장비 패키지 1개 구매</td>
+                <td data-edit-key="auto-131" spellcheck="false">기획팀장, 기획실장</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="schedule" class="reveal in">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-edit-key="auto-132" spellcheck="false">SECTION 05 // SCHEDULE</div>
+          <h2 data-edit-key="auto-133" spellcheck="false">🗓️ 전체 테스트 기간 및 공통 필수 일정 타임라인</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p data-edit-key="auto-134" spellcheck="false"><b>6/29(월) 10:00 ~ 7/3(금) 19:00&nbsp;</b>까지 진행됩니다.</p>
+        <div class="callout" style="margin:16px 0 20px;" data-edit-key="auto-135" spellcheck="false">
+          <font color="#fed7aa"><b>📢</b></font><b style="color: rgb(254, 215, 170);">공통 필수 일정</b><ul>
+            <li>매일 14:00 : 전체 보스 토벌 참여</li><li style="margin: 5px 0px;">매일 16:00 : 전체 보스 토벌 참여</li>
+          </ul>
+        </div>
+
+        <h3 data-edit-key="auto-136" spellcheck="false"><b style="color: rgb(255, 255, 255); font-size: medium; letter-spacing: normal;">📅&nbsp;</b>테스트 기간 중 주요 일정</h3>
+        <div class="timeline">
+          <div class="event"><div class="event-card"><div class="time" data-edit-key="timeline-time-0629-1500" spellcheck="false">6/29(월) 15:00</div><div class="desc" data-edit-key="auto-137" spellcheck="false">파티 던전 집중 테스트</div></div></div>
+          <div class="event"><div class="event-card"><div class="time" data-edit-key="timeline-time-0701-1500" spellcheck="false">6/30(화) 15:00</div><div class="desc" data-edit-key="auto-138" spellcheck="false">원정대 던전 집중 테스트</div></div></div>
+          <div class="event"><div class="event-card"><div class="time" data-edit-key="timeline-time-0701-1600" spellcheck="false">6/30(화) 16:00</div><div class="desc" data-edit-key="auto-139" spellcheck="false">심해의 정원 보스 테스트<br>• 52레벨 <strong>절도의 정원</strong>, 모여서 잡고 보상 분배 / 보스 토벌 참여 대신 진행</div></div></div>
+          <div class="event"><div class="event-card"><div class="time" data-edit-key="timeline-time-0701-1700" spellcheck="false">6/30(화) 17:00</div><div class="desc" data-edit-key="auto-140" spellcheck="false">특수 던전 보스 테스트<br>• 55레벨 <strong>비탄지옥</strong>, 모여서 잡고 보상 분배 및 전투</div></div></div>
+          <div class="event"><div class="event-card"><div class="time" data-edit-key="timeline-time-0702-1100" spellcheck="false">7/1(수) 11:00</div><div class="desc" data-edit-key="auto-141" spellcheck="false">파티 던전 집중 테스트</div></div></div>
+          <div class="event"><div class="event-card"><div class="time" data-edit-key="timeline-time-0702-1500" spellcheck="false">7/1(수) 15:00</div><div class="desc" data-edit-key="auto-142" spellcheck="false">어비스 집중 테스트</div></div></div>
+          <div class="event"><div class="event-card"><div class="time" data-edit-key="timeline-time-0703-1700" spellcheck="false">7/1(수) 17:00</div><div class="desc" data-edit-key="auto-143" spellcheck="false">성물전 테스트</div></div></div>
+          <div class="event"><div class="event-card"><div class="time" data-edit-key="timeline-time-0704-1100" spellcheck="false">7/2(목) 11:00</div><div class="desc" data-edit-key="auto-144" spellcheck="false">원정대 던전02 테스트</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="boss" class="reveal in">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-edit-key="auto-145" spellcheck="false">SECTION 06 // BOSS RAID</div>
+          <h2 data-edit-key="auto-146" spellcheck="false">👹 보스 레이드</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="notice" data-edit-key="auto-147" spellcheck="false">
+          첫 보스는 지정된 시간에 등장합니다. (등장 1분 미만일 경우 서둘러서 입장 해주세요.)<br>
+          모든 보스는 처치 후 <strong>22시간 뒤 재등장</strong>합니다.<br><br>
+          따라서 2회차부터는 별도 시간 지정 없이 원정대원끼리 모여서 처치해주세요.
+        </div>
+      </div>
+    </section>
+
+    <section id="reward" class="reveal in">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-edit-key="auto-49" spellcheck="false">SECTION 07 // PRIZE&nbsp;</div>
+          <h2 data-edit-key="auto-50" spellcheck="false">💳 상품 안내</h2>
+        </div>
+      </div>
+
+      <div class="section-body">
+        <div class="notice" data-edit-key="auto-51" spellcheck="false">
+          테스트 종료 후,<strong>&nbsp;총 3개의 팀</strong>에 소정의 상품을 지급합니다.<br>게임 내의 원정대 구성과는 무관하게 스튜디오 소속 팀을 기준으로 점수를 비교합니다.<div>&nbsp;
+          <br><font color="#aaa2ad">📢&nbsp;팀 구분은 아래의 경쟁 팀 구성을 클릭하여 팝업 창에서 확인 가능합니다.</font></div></div>
+
+        <h3 data-edit-key="auto-52" spellcheck="false">🧑‍🧒‍🧒 팀</h3>
+        <button class="info-card rainbow-hover" type="button" data-modal-title="경쟁 팀 구성" data-modal-body="서버 팀 8명
+클라 팀 11명
+
+콘텐츠 팀 10명
+전투 팀 8명
+밸런스 팀 3명
+UI 팀 5명
+
+애니메이션 팀 8명
+이펙트 팀 5명
+배경 팀 12명
+캐릭터 팀 14명
+TA 팀 3명
+
+PM 팀 3명
+
+※ 각 실장님들은 제외했습니다." data-popup-key="popup-4" data-modal-kicker="TEAM" style="--mx: 1079.5px; --my: 148.671875px;">
+          <span class="card-tag rainbow-hover" data-edit-key="auto-53" spellcheck="false">TEAM</span>
+          <strong data-edit-key="auto-54" spellcheck="false">경쟁 팀 구성</strong><span data-edit-key="control-28-text-4" class="editable-inline" spellcheck="false"><span style="color: rgb(255, 250, 240);">팀 구분은 스튜디오 소속 팀 단위로 구성합니다.</span></span><br><span data-edit-key="control-28-text-6" class="editable-inline" spellcheck="false">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;CLICK👆</span><br><span data-edit-key="control-28-text-8" class="editable-inline" spellcheck="false"></span></button>
+
+        <h3 data-edit-key="auto-58" spellcheck="false">📊 팀 순위 선정 방법</h3>
+        <div class="notice" data-edit-key="auto-59" spellcheck="false">
+          <ul>
+            <li>각 실 별로 아래 점수가 가장 높은 1팀을 선정합니다.</li>
+            <li><strong>[팀 내 과금 분위 별 조건을 만족한 인원 비율] × [팀원 수 가중치]</strong></li>
+            <li>각 조건을 모두 달성한 인원만 점수 계산에 포함됩니다.</li>
+            <li>팀 내 많은 인원이 조건을 달성할수록 유리합니다.</li>
+          </ul>
+          <div class="reward-formula" aria-label="보상 점수 공식">
+            <div class="formula-box" data-edit-key="auto-60" spellcheck="false">팀 내 과금 분위 별 조건을 만족한 인원 비율</div>
+            <div class="formula-symbol">×</div>
+            <div class="formula-box" data-edit-key="auto-61" spellcheck="false">팀원 수 가중치</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-edit-key="auto-62" spellcheck="false">과금 분위</th>
+                <th data-edit-key="auto-63" spellcheck="false">점수 포함 조건</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-edit-key="auto-64" spellcheck="false"><span class="badge gray rainbow-hover">소과금</span></td>
+                <td data-edit-key="auto-65" spellcheck="false">인원에 포함하지 않음<br><span style="color:#aaa2ad;">기획팀장 + 기획실장</span></td>
+              </tr>
+              <tr>
+                <td data-edit-key="auto-66" spellcheck="false"><span class="badge rainbow-hover">중과금</span></td>
+                <td data-edit-key="auto-67" spellcheck="false">테스트 종료 시 <strong>4챕터 진입</strong> + <strong>성장도 2만 6천 이상</strong></td>
+              </tr>
+              <tr>
+                <td data-edit-key="auto-68" spellcheck="false"><span class="badge orange rainbow-hover">고과금</span> <span class="badge red rainbow-hover">핵과금</span></td>
+                <td data-edit-key="auto-69" spellcheck="false">테스트 종료 시 <strong>4-7 퀘스트 중간보스 아실리 처치</strong> + <strong>성장도 3만 5천 이상</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-edit-key="auto-70" spellcheck="false">🎰 전원 달성 팀 룰렛 규칙</h3>
+        <div class="callout" data-edit-key="auto-71" spellcheck="false">
+          <ul>
+            <li>팀 내 모든 인원이 조건을 만족한 경우, 점수와 별개로 최종 팀 선정 기회를 부여합니다.</li>
+            <li>가장 점수가 높은 팀 + 모든 인원이 달성한 팀 중 룰렛을 통해 최종 1팀을 선정합니다.</li>
+          </ul>
+          <div class="glass-card" style="margin-top: 12px; --mx: 857.5px; --my: 84.046875px;" data-edit-key="auto-72" spellcheck="false">
+            <strong>📌 예시</strong>
+            콘텐츠 팀이 8명 중 6명 달성으로 최고 점수를 획득하고, UI 팀 3명이 전원 달성한 경우<br>
+            최종 팀 선정 시 양 팀 모두 룰렛을 돌려 한 팀을 선정합니다.
+          </div>
+        </div>
+
+        <h3 data-edit-key="auto-73" spellcheck="false">🎁 1위 / 2위 팀 상품</h3>
+        <div class="warning" data-edit-key="auto-74" spellcheck="false"><div>1위 : 최하위 팀이 있는 실의 실장님 카드로 1위 팀 회식 찬스</div><div>예시) A팀 최하위 / B팀 1위인 경우, A실 실장님 카드로 B팀 회식</div><div><br></div><div>2위 : PD님 카드로 2위 팀 회식 찬스</div><div>회식비) 3만원 x 팀 인원 수 (1위 / 2위 동일)</div></div>
+      </div>
+    </section>
+
+    <section id="notice" class="reveal in">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-edit-key="auto-148" spellcheck="false">SECTION 08 // NOTICE</div>
+          <h2 data-edit-key="auto-149" spellcheck="false">📣 기타 안내 사항</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="warning" data-edit-key="auto-150" spellcheck="false">🚫 PM 팀에서 별도로 공지하지 않는 경우, 모든 치트 사용은 금지합니다.
+        </div>
+        <div class="feedback-card">
+          <div class="feedback-text" data-edit-key="auto-151" spellcheck="false">📑 빌드 플레이 후 피드백은 M9 플레이 피드백.xlsx 문서에 자유롭게 남겨주세요 !</div>
+          <a class="feedback-link rainbow-hover" href="https://madngine.sharepoint.com/:x:/r/sites/NF/Shared%20Documents/%EC%A7%80%EC%9B%90/%ED%94%8C%EB%A0%88%EC%9D%B4%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EB%B0%8F%20%ED%94%BC%EB%93%9C%EB%B0%B1/M9%20%ED%94%8C%EB%A0%88%EC%9D%B4%20%ED%94%BC%EB%93%9C%EB%B0%B1.xlsx?d=w86e368c526c14a16a2213d89ffec1f8d&amp;csf=1&amp;web=1&amp;e=1UNFVD" target="_blank" rel="noopener noreferrer" data-edit-href="feedback-doc"><span data-edit-key="control-37-text-0" class="editable-inline" spellcheck="false">피드백 문서로 가기</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="known-issues" class="reveal in">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-edit-key="auto-known-issues-kicker" spellcheck="false">SECTION 09 // KNOWN ISSUES</div>
+          <h2 data-edit-key="auto-known-issues-title" spellcheck="false">🚩알려진 이슈</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="notice" data-edit-key="auto-known-issues-body" spellcheck="false">
+          알려진 이슈를 입력해주세요.
+        <div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div></div>
+      </div>
+    </section>
+
+    <div class="footer" data-edit-key="auto-153" spellcheck="false">made by PM팀&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Thanks to 김진태</div>
+  </main>
+
+  <div class="floating-tools" aria-label="보조 도구">
+    <a class="float-btn rainbow-hover" href="#top" title="상단으로 이동"><span data-edit-key="control-39-text-0" class="editable-inline" spellcheck="false">↑</span></a>
+  </div>
+
+  <div class="admin-login-backdrop" id="adminLoginBackdrop" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+    <div class="admin-login-panel">
+      <h2 id="adminLoginTitle" data-edit-key="auto-154" spellcheck="false">관리자 로그인</h2>
+      <p data-edit-key="auto-155" spellcheck="false">비밀번호를 입력하면 숨겨진 편집 버튼이 활성화됩니다.</p>
+      <input class="admin-input" id="adminPassword" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호">
+      <div class="admin-error" id="adminError"></div>
+      <div class="admin-login-actions">
+        <button class="admin-button" type="button" id="adminLoginCancel">취소</button>
+        <button class="admin-button" type="button" id="adminLoginSubmit">로그인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-kicker">GUIDE SUMMATION</div>
+          <h2 class="modal-title" id="modalTitle" data-edit-key="auto-156" spellcheck="false">M9 빌드 테스트 핵심 요약</h2>
+        </div>
+        <button class="modal-close" type="button" id="modalClose" aria-label="팝업 닫기">×</button>
+      </div>
+      <div class="modal-body" id="modalBody">[테스트 기간]
+• 6/29(월) 10:00 ~ 7/3(금) 19:00
+
+[그룹 구성]
+• 1 그룹: 게임디자인실 / 프로그램실
+• 2 그룹: 아트실 / PM팀
+
+[배정 서버]
+• 1 그룹: 클레멘스01
+• 2 그룹: 클레멘스02
+
+[원정대 구성]
+• 1 그룹: 가획플밍
+• 2 그룹: 아트피엠
+
+[상품]
+• 구성된 경쟁 팀 중 1위 / 2위를 선별하여 상품 지급
+🥇 : 최하위 팀의 실장님 카드로 회식 찬스 1회
+🥈 : PD님 카드로 회식 찬스 1회
+
+[치트]
+PM 팀에서 별도로 공지하지 않는 경우, 모든 치트 사용은 금지
+
+[빌드 경로]
+\\nffile\Deploy\Client\M9\PcStore\Adult\FullPackage\Development\Dev\78823</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">관리자 로그인이 완료되었습니다.</div>
+
+  <script>
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const modalKicker = document.querySelector('.modal-kicker');
+    const modalClose = document.getElementById('modalClose');
+    const toast = document.getElementById('toast');
+    const adminLoginOpen = document.getElementById('adminLoginOpen');
+    const adminLoginBackdrop = document.getElementById('adminLoginBackdrop');
+    const adminPassword = document.getElementById('adminPassword');
+    const adminError = document.getElementById('adminError');
+    const adminLoginCancel = document.getElementById('adminLoginCancel');
+    const adminLoginSubmit = document.getElementById('adminLoginSubmit');
+    const editToggle = document.getElementById('editToggle');
+    const exportFinal = document.getElementById('exportFinal');
+    const adminLogout = document.getElementById('adminLogout');
+    const resetEdits = document.getElementById('resetEdits');
+    const STORAGE_PREFIX = 'm9-guide-edit:';
+    const POPUP_PREFIX = 'm9-guide-popup:';
+    let isAdmin = sessionStorage.getItem('m9-guide-admin') === 'true';
+    let editMode = false;
+    let activeModalTrigger = null;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 1700);
+    }
+
+    function getEditablePlainText(element) {
+      return (element.innerText || element.textContent || '').replace(/ /g, ' ');
+    }
+
+    function saveActiveModalEdits() {
+      if (!editMode || !activeModalTrigger) return;
+      const kicker = getEditablePlainText(modalKicker).trim() || 'DETAIL POPUP';
+      const title = getEditablePlainText(modalTitle).trim() || '상세 정보';
+      const body = getEditablePlainText(modalBody).trim();
+      activeModalTrigger.dataset.modalKicker = kicker;
+      activeModalTrigger.dataset.modalTitle = title;
+      activeModalTrigger.dataset.modalBody = body;
+      localStorage.setItem(popupKey(activeModalTrigger, 'kicker'), kicker);
+      localStorage.setItem(popupKey(activeModalTrigger, 'title'), title);
+      localStorage.setItem(popupKey(activeModalTrigger, 'body'), body);
+    }
+
+    function openModal(title, body, trigger) {
+      activeModalTrigger = trigger || null;
+      modalKicker.textContent = trigger?.dataset.modalKicker || 'DETAIL POPUP';
+      modalTitle.textContent = title || '상세 정보';
+      modalBody.textContent = body || '';
+      modalKicker.contentEditable = editMode ? 'true' : 'false';
+      modalTitle.contentEditable = editMode ? 'true' : 'false';
+      modalBody.contentEditable = editMode ? 'true' : 'false';
+      modalBackdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      saveActiveModalEdits();
+      modalBackdrop.classList.remove('open');
+      document.body.style.overflow = '';
+      activeModalTrigger = null;
+    }
+
+    function popupKey(trigger, field) {
+      return `${POPUP_PREFIX}${trigger.dataset.popupKey}:${field}`;
+    }
+
+    function hydratePopupData() {
+      document.querySelectorAll('[data-modal-title]').forEach((el, index) => {
+        el.dataset.popupKey = el.dataset.popupKey || `popup-${index}`;
+        const savedKicker = localStorage.getItem(popupKey(el, 'kicker'));
+        const savedTitle = localStorage.getItem(popupKey(el, 'title'));
+        const savedBody = localStorage.getItem(popupKey(el, 'body'));
+        if (savedKicker !== null) el.dataset.modalKicker = savedKicker;
+        if (savedTitle !== null) el.dataset.modalTitle = savedTitle;
+        if (savedBody !== null) el.dataset.modalBody = savedBody;
+      });
+    }
+
+    function wrapDirectTextNodes(root, prefix) {
+      [...root.childNodes].forEach((node, index) => {
+        if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+          const span = document.createElement('span');
+          span.dataset.editKey = `${prefix}-text-${index}`;
+          span.className = 'editable-inline';
+          span.textContent = node.textContent;
+          node.replaceWith(span);
+        }
+      });
+    }
+
+    function assignEditableTargets() {
+      document.querySelectorAll('button, a, .info-card, .mission-card').forEach((el, index) => {
+        if (!el.closest('[data-admin-control]') && !el.closest('#adminLoginBackdrop') && !el.closest('#modalBackdrop')) {
+          wrapDirectTextNodes(el, `control-${index}`);
+        }
+      });
+
+      const selector = [
+        '.brand-text b', '.brand-text span', '.top-nav a .editable-inline', '.rail-num', '.rail-name', '.eyebrow',
+        'h1 span', '.subtitle', '.btn .editable-inline', '.panel-label', '.panel-title',
+        '.mission-card .mission-meta span', '.mission-card b', '.mission-card p',
+        '.summary-card .label', '.summary-card .value', '.kicker',
+        'h2', 'h3', 'p', '.notice', '.warning', '.callout', '.glass-card', '.info-card .editable-inline',
+        '.info-card strong', '.card-tag', '.formula-box', 'th', 'td', '.path-content',
+        '#download ol li', '.feedback-text', '.feedback-link .editable-inline', '.event .desc', '.footer', '.admin-login-panel h2', '.admin-login-panel p'
+      ].join(',');
+
+      const targets = [...document.querySelectorAll(selector)]
+        .filter((el) => !el.closest('[data-admin-control]') && !el.closest('script') && !el.closest('style'));
+
+      targets.forEach((el, index) => {
+        if (!el.dataset.editKey) el.dataset.editKey = `auto-${index}`;
+        const saved = localStorage.getItem(STORAGE_PREFIX + el.dataset.editKey);
+        if (saved !== null) el.innerHTML = saved;
+      });
+
+      document.querySelectorAll('[data-modal-title], a, .copy-btn, .float-btn, .mission-card, .info-card, .card-tag, .badge').forEach((el) => {
+        if (!el.closest('[data-admin-control]')) el.classList.add('rainbow-hover');
+      });
+
+      document.querySelectorAll('[data-edit-href]').forEach((link) => {
+        const key = `href:${link.dataset.editHref}`;
+        const savedHref = localStorage.getItem(STORAGE_PREFIX + key);
+        if (savedHref !== null) link.href = savedHref || '#';
+      });
+    }
+
+    function setAdminVisible() {
+      if (isAdmin) {
+        adminLoginOpen.classList.add('hidden');
+        editToggle.classList.remove('hidden');
+        exportFinal.classList.remove('hidden');
+        adminLogout.classList.remove('hidden');
+        resetEdits.classList.remove('hidden');
+      } else {
+        adminLoginOpen.classList.remove('hidden');
+        editToggle.classList.add('hidden');
+        exportFinal.classList.add('hidden');
+        adminLogout.classList.add('hidden');
+        resetEdits.classList.add('hidden');
+        if (editMode) setEditMode(false);
+      }
+    }
+
+    function setEditMode(on) {
+      editMode = on;
+      document.body.classList.toggle('edit-mode', editMode);
+      editToggle.textContent = editMode ? '편집 모드 ON' : '편집 모드 OFF';
+      document.querySelectorAll('[data-edit-key]').forEach((el) => {
+        el.contentEditable = editMode ? 'true' : 'false';
+        el.spellcheck = false;
+      });
+      modalKicker.contentEditable = editMode && modalBackdrop.classList.contains('open') ? 'true' : 'false';
+      modalTitle.contentEditable = editMode && modalBackdrop.classList.contains('open') ? 'true' : 'false';
+      modalBody.contentEditable = editMode && modalBackdrop.classList.contains('open') ? 'true' : 'false';
+      showToast(editMode ? '편집 모드가 켜졌습니다.' : '편집 모드가 꺼졌습니다.');
+    }
+
+    document.addEventListener('input', (event) => {
+      const target = event.target.closest?.('[data-edit-key]');
+      if (editMode && target) {
+        localStorage.setItem(STORAGE_PREFIX + target.dataset.editKey, target.innerHTML);
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest?.('[data-edit-href]');
+      if (!editMode || !link) return;
+      event.preventDefault();
+      const nextHref = prompt('피드백 문서 링크를 입력해주세요.', link.getAttribute('href') || '');
+      if (nextHref === null) return;
+      link.href = nextHref.trim() || '#';
+      localStorage.setItem(STORAGE_PREFIX + `href:${link.dataset.editHref}`, link.href);
+      showToast('피드백 문서 링크가 저장되었습니다.');
+    });
+
+    modalKicker.addEventListener('input', saveActiveModalEdits);
+    modalTitle.addEventListener('input', saveActiveModalEdits);
+    modalBody.addEventListener('input', saveActiveModalEdits);
+
+    modalBody.addEventListener('keydown', (event) => {
+      if (!editMode || event.key !== 'Enter') return;
+      event.preventDefault();
+      document.execCommand('insertLineBreak');
+      saveActiveModalEdits();
+    });
+
+    modalKicker.addEventListener('keydown', (event) => {
+      if (!editMode || event.key !== 'Enter') return;
+      event.preventDefault();
+      modalTitle.focus();
+    });
+
+    modalTitle.addEventListener('keydown', (event) => {
+      if (!editMode || event.key !== 'Enter') return;
+      event.preventDefault();
+      modalBody.focus();
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!editMode) return;
+      const protectedControl = event.target.closest('[data-admin-control], #adminLoginBackdrop, #modalClose, #modalBackdrop');
+      const editableText = event.target.closest('[contenteditable="true"]');
+      const editableControl = event.target.closest('a, button');
+      if (editableControl && !protectedControl && !editableText) {
+        event.preventDefault();
+      }
+    }, true);
+
+    document.querySelectorAll('[data-modal-title]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (editMode) return;
+        openModal(el.dataset.modalTitle, el.dataset.modalBody, el);
+      });
+      el.addEventListener('dblclick', () => {
+        if (editMode) openModal(el.dataset.modalTitle, el.dataset.modalBody, el);
+      });
+      el.addEventListener('click', (event) => {
+        if (editMode && event.ctrlKey) openModal(el.dataset.modalTitle, el.dataset.modalBody, el);
+      });
+    });
+
+    modalClose.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (event) => {
+      if (event.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeModal();
+        adminLoginBackdrop.classList.remove('open');
+      }
+    });
+
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (editMode) return;
+        const pathBox = button.closest('.path-box');
+        const pathContent = pathBox?.querySelector('.path-content');
+        const text = (pathContent?.innerText || pathContent?.textContent || button.dataset.copy || '').trim();
+        button.dataset.copy = text;
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = 'COPIED ✓';
+          showToast('복사되었습니다.');
+          setTimeout(() => { button.textContent = 'COPY'; }, 1600);
+        } catch (error) {
+          button.textContent = 'COPY FAIL';
+          setTimeout(() => { button.textContent = 'COPY'; }, 1600);
+        }
+      });
+    });
+
+    adminLoginOpen.addEventListener('click', () => {
+      adminLoginBackdrop.classList.add('open');
+      adminPassword.value = '';
+      adminError.textContent = '';
+      setTimeout(() => adminPassword.focus(), 50);
+    });
+
+    adminLoginCancel.addEventListener('click', () => adminLoginBackdrop.classList.remove('open'));
+    adminLoginBackdrop.addEventListener('click', (event) => {
+      if (event.target === adminLoginBackdrop) adminLoginBackdrop.classList.remove('open');
+    });
+
+    function submitAdminLogin() {
+      if (adminPassword.value === '0624') {
+        isAdmin = true;
+        sessionStorage.setItem('m9-guide-admin', 'true');
+        localStorage.removeItem('m9-guide-admin');
+        setAdminVisible();
+        adminLoginBackdrop.classList.remove('open');
+        showToast('관리자 로그인이 완료되었습니다.');
+      } else {
+        adminError.textContent = '비밀번호가 올바르지 않습니다.';
+        adminPassword.select();
+      }
+    }
+
+    adminLoginSubmit.addEventListener('click', submitAdminLogin);
+    adminPassword.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') submitAdminLogin();
+    });
+
+    editToggle.addEventListener('click', () => setEditMode(!editMode));
+
+    function applySavedEditsToDocument(doc) {
+      doc.querySelectorAll('[data-edit-key]').forEach((el) => {
+        const saved = localStorage.getItem(STORAGE_PREFIX + el.dataset.editKey);
+        if (saved !== null) {
+          el.innerHTML = saved;
+          el.removeAttribute('contenteditable');
+        }
+      });
+      doc.querySelectorAll('[data-edit-href]').forEach((link) => {
+        const savedHref = localStorage.getItem(STORAGE_PREFIX + `href:${link.dataset.editHref}`);
+        if (savedHref !== null) link.setAttribute('href', savedHref || '#');
+      });
+      doc.querySelectorAll('[data-modal-title]').forEach((el) => {
+        const key = el.dataset.popupKey;
+        if (!key) return;
+        const savedKicker = localStorage.getItem(`${POPUP_PREFIX}${key}:kicker`);
+        const savedTitle = localStorage.getItem(`${POPUP_PREFIX}${key}:title`);
+        const savedBody = localStorage.getItem(`${POPUP_PREFIX}${key}:body`);
+        if (savedKicker !== null) el.dataset.modalKicker = savedKicker;
+        if (savedTitle !== null) el.dataset.modalTitle = savedTitle;
+        if (savedBody !== null) el.dataset.modalBody = savedBody;
+      });
+      doc.body.classList.remove('edit-mode');
+      doc.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+      doc.querySelectorAll('#adminLoginOpen, #editToggle, #exportFinal, #adminLogout, #resetEdits').forEach((button) => {
+        if (button.id === 'adminLoginOpen') button.classList.remove('hidden');
+        else button.classList.add('hidden');
+      });
+    }
+
+    exportFinal.addEventListener('click', () => {
+      if (!isAdmin) return;
+      saveActiveModalEdits();
+      const doc = document.implementation.createHTMLDocument(document.title);
+      doc.documentElement.innerHTML = document.documentElement.innerHTML;
+      applySavedEditsToDocument(doc);
+      const html = '<!doctype html>\n' + doc.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'M9_빌드테스트_가이드_최종본.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('최종본 HTML 파일을 내보냈습니다.');
+    });
+
+    adminLogout.addEventListener('click', () => {
+      sessionStorage.removeItem('m9-guide-admin');
+      localStorage.removeItem('m9-guide-admin');
+      isAdmin = false;
+      setAdminVisible();
+      showToast('로그아웃되었습니다. 다시 편집하려면 관리자 로그인이 필요합니다.');
+    });
+    resetEdits.addEventListener('click', () => {
+      if (!confirm('저장된 편집 내용을 모두 초기화할까요?')) return;
+      [...Object.keys(localStorage)].forEach((key) => {
+        if (key.startsWith(STORAGE_PREFIX) || key.startsWith(POPUP_PREFIX)) localStorage.removeItem(key);
+      });
+      showToast('편집 내용이 초기화되었습니다.');
+      setTimeout(() => location.reload(), 500);
+    });
+
+    const progressBar = document.getElementById('progressBar');
+    const navLinks = [...document.querySelectorAll('.top-nav a, .rail-link')];
+    const sections = [...document.querySelectorAll('main section')];
+
+    function updateProgress() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      progressBar.style.width = `${ratio * 100}%`;
+
+      let current = sections[0]?.id;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= 120) current = section.id;
+      }
+      const hashId = decodeURIComponent((location.hash || '').slice(1));
+      const hashSection = hashId ? sections.find((section) => section.id === hashId) : null;
+      if (hashSection) {
+        const rect = hashSection.getBoundingClientRect();
+        if (rect.bottom > 120 && rect.top < window.innerHeight) current = hashSection.id;
+      }
+      navLinks.forEach((link) => {
+        const href = link.getAttribute('href') || '';
+        link.classList.toggle('active', href === `#${current}`);
+      });
+    }
+
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+    document.querySelectorAll('.mission-card, .glass-card, .info-card').forEach((card) => {
+      card.addEventListener('pointermove', (event) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+      });
+    });
+
+    hydratePopupData();
+    assignEditableTargets();
+    setAdminVisible();
+  </script>
+
+
+</body></html>
